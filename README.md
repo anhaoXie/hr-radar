@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![第三方依赖](https://img.shields.io/badge/%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BE%9D%E8%B5%96-0-2ecc8f)
 ![前端 CDN](https://img.shields.io/badge/%E5%89%8D%E7%AB%AF_CDN-0-2ecc8f)
-![测试](https://img.shields.io/badge/%E5%9B%9E%E5%BD%92%E6%B5%8B%E8%AF%95-5_%E5%A5%97%E4%BB%B6-4f8cff)
+![测试](https://img.shields.io/badge/%E5%9B%9E%E5%BD%92%E6%B5%8B%E8%AF%95-6_%E5%A5%97%E4%BB%B6-4f8cff)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 一个**本地运行、零第三方依赖**的网页工具：实时抓取任意行业的真实招聘岗位，
@@ -362,6 +362,9 @@ python tests/test_frontend.py
 
 # 服务端健壮性：客户端强制断开不应产生堆栈噪音
 python tests/test_server_noise.py
+
+# 薪资解析回归（pytest 风格，离线；也支持 python -m pytest tests/）
+python -m pytest tests/test_textutil.py -q
 
 # 端到端：真实抓取 → 分析 → 职业规划全链路
 python tests/smoke_test.py

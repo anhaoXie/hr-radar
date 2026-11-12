@@ -198,15 +198,21 @@ def _norm_unit(s: str) -> str:
         return "unknown"
     low = str(s).lower().strip()
     # 先认规范 token（数据源直接给 'day' / 'annual' 这种）
-    if low in _CANON_UNITS:
+    if (low in _CANON_UNITS):
         return _CANON_UNITS[low]
-    if "/天" in s or "元/天" in s or "每天" in s or "perday" in low or "per day" in low or "/day" in low:
+    if ("/天" in s or "元/天" in s or "每天" in s or "perday" in low
+            or "per day" in low or "/day" in low or "daily" in low or "a day" in low):
         return "day"
-    if "/时" in s or "小时" in s or "/hour" in low:
+    if ("/时" in s or "小时" in s or "/hour" in low or "per hour" in low
+            or "hourly" in low or "/hr" in low or "an hour" in low):
         return "hour"
-    if "/年" in s or "年薪" in s or "/year" in low or "annum" in low or "annual" in low:
+    if ("/年" in s or "年薪" in s or "/year" in low or "annum" in low
+            or "annual" in low or "per year" in low or "yearly" in low
+            or "/yr" in low or "a year" in low):
         return "year"
-    if "/月" in s or "月薪" in s or "/month" in low or "permonth" in low or "/mo" in low:
+    if ("/月" in s or "月薪" in s or "/month" in low or "permonth" in low
+            or "/mo" in low or "per month" in low or "monthly" in low
+            or "a month" in low):
         return "month"
     if "万" in s and "年" in s:
         return "year"

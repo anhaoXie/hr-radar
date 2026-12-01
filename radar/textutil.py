@@ -142,8 +142,34 @@ def _extract_numbers(low: str) -> list[float]:
 
     rng = re.compile(cur + r"(" + num + r")\s*(k|千|万|w)?\s*(?:-|~|—|–|ー|至|到)\s*"
                      + cur + r"(" + num + r")\s*(k|千|万|w)?")
-    m = rng.search(low)
-    if m:
+
+    def _range_strength(m) -> int:
+        """判断一个区间像不像薪资，而不是『3-5 年经验』『10-20 人』。
+
+        真实源（尤其是 custom_json）里整段文本可能同时出现多个区间：
+        ``3-5年经验，8-12K/月``。旧实现直接取第一个区间，会把 3-5 当成月薪。
+        评分规则：带 K/千/万 乘数最可信，其次是带币种符号，最后是绝对金额够大。
+        """
+        score = 0
+        if _mult(m.group(2)) > 1.0 or _mult(m.group(4)) > 1.0:
+            score += 3
+        if re.search(r"[¥$€£]", m.group(0)):
+            score += 2
+        # 紧跟在区间后面的单位（"300-500元/天"）；不认单独的「年」，
+        # 否则「3-5年经验」会被当成带单位的薪资。
+        if re.match(r"\s*(元|块|/天|/月|/年|/时|/小时|/day|/month|/year|/hour|/hr"
+                    r"|per\s+(hour|day|month|year))",
+                    low[m.end():m.end() + 14]):
+            score += 2
+        a, b = _to_float(m.group(1)), _to_float(m.group(3))
+        if min(a, b) >= 1000:
+            score += 1
+        return score
+
+    matches = list(rng.finditer(low))
+    if matches:
+        # max() 在并列时取第一个，保持原来的「先到先得」行为
+        m = max(matches, key=_range_strength)
         a_s, a_u, b_s, b_u = m.group(1), m.group(2), m.group(3), m.group(4)
         a, b = _to_float(a_s), _to_float(b_s)
         ma, mb = _mult(a_u), _mult(b_u)

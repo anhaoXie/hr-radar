@@ -95,6 +95,27 @@ def test_negotiable():
     assert r["min"] is None and r["max"] is None
 
 
+def test_earlier_experience_range_is_not_mistaken_for_salary():
+    # 回归：整段文本里先出现「3-5年经验」时，旧实现会把 3-5 当成年/月薪。
+    for raw in ("3-5年经验，8-12K/月", "招聘10-20人，薪资 8-12K"):
+        r = parse_salary(raw)
+        assert r["unit"] == "month", raw
+        assert (r["month_min"], r["month_max"]) == (8000.0, 12000.0), raw
+
+
+def test_later_experience_range_does_not_override_salary():
+    r = parse_salary("8-12K，3-5年经验")
+    assert (r["min"], r["max"]) == (8000.0, 12000.0)
+    assert (r["month_min"], r["month_max"]) == (8000.0, 12000.0)
+
+
+def test_experience_range_does_not_beat_salary_with_daily_unit():
+    # 两个区间都没有 K/万，只能靠紧随其后的「元/天」判断哪个才是薪资
+    r = parse_salary("3-5年经验，300-500元/天")
+    assert r["unit"] == "day"
+    assert (r["min"], r["max"]) == (300.0, 500.0)
+
+
 def test_usd_annual_without_unit_guessed_by_magnitude():
     r = parse_salary("$120,000 - $160,000")
     assert r["currency"] == "USD"

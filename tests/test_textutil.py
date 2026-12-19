@@ -131,3 +131,18 @@ def test_none_and_empty():
     assert parse_salary(None) is None
     assert parse_salary("") is None
     assert parse_salary(12345) is None
+
+
+def test_annual_salary_with_thirteen_months_divides_by_thirteen():
+    # 年薪是「一年总共发多少」：15-25万/年·13薪 只是把这笔钱分 13 次发，
+    # 每月 150000/13，而不是 /12 再乘 13/12（旧公式会高估 17%）。
+    r = parse_salary("15-25万/年·13薪")
+    assert r["unit"] == "year"
+    assert r["months_per_year"] == 13
+    assert (r["month_min"], r["month_max"]) == (11538.46, 19230.77)
+
+
+def test_annual_salary_without_extra_months_is_still_twelve():
+    r = parse_salary("15-25万/年")
+    assert r["months_per_year"] == 12
+    assert (r["month_min"], r["month_max"]) == (12500.0, 20833.33)

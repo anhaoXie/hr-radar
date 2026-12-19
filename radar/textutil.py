@@ -258,7 +258,10 @@ def _build(lo: float, hi: float, unit: str, currency: str, raw: str,
     elif unit == "hour":
         ml, mh = lo * 8 * workdays_per_month, hi * 8 * workdays_per_month
     elif unit == "year":
-        ml, mh = lo / 12.0 * (months_per_year / 12.0), hi / 12.0 * (months_per_year / 12.0)
+        # 年薪是「一年总共发多少」：13 薪只是把这笔钱分 13 次发，
+        # 每月 = 年薪 / 13，不是 /12 再乘 13/12（旧公式把月薪高估约 17%）。
+        months = months_per_year or 12
+        ml, mh = lo / months, hi / months
     else:
         ml, mh = lo, hi
     return {

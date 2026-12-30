@@ -146,3 +146,24 @@ def test_annual_salary_without_extra_months_is_still_twelve():
     r = parse_salary("15-25万/年")
     assert r["months_per_year"] == 12
     assert (r["month_min"], r["month_max"]) == (12500.0, 20833.33)
+
+
+def test_euro_salary_is_labelled_eur_not_usd():
+    # 回归：旧实现把 € / £ 和 $ 一起都标成 USD，分析层按币种分组时欧元薪资
+    # 就混进了 USD 桶。test_annual_english_per_year 只查了 unit 和月薪，从没查过 currency。
+    r = parse_salary("€60,000 - €80,000 per year")
+    assert r["currency"] == "EUR"
+    assert (r["month_min"], r["month_max"]) == (5000.0, 6666.67)
+
+
+def test_pound_salary_is_labelled_gbp():
+    r = parse_salary("£45,000 per year")
+    assert r["currency"] == "GBP"
+    assert r["unit"] == "year"
+    assert r["month_min"] == 3750.0
+
+
+def test_euro_amount_without_unit_uses_year_like_usd():
+    r = parse_salary("€60,000 - €80,000")
+    assert r["currency"] == "EUR"
+    assert r["unit"] == "year"

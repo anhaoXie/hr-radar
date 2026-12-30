@@ -128,7 +128,7 @@ def build_job(source: str, uid, title="", company="", city="", degree="", job_ty
 
 
 def _fmt_salary(lo, hi, unit, currency) -> str:
-    sym = "$" if currency == "USD" else "¥"
+    sym = {"USD": "$", "EUR": "€", "GBP": "£"}.get(currency, "¥")
     u = {"day": "/天", "month": "/月", "year": "/年", "hour": "/时"}.get(unit, "")
     if lo is None and hi is None:
         return ""

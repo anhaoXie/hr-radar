@@ -70,7 +70,7 @@ def parse_salary(raw, workdays_per_month: float = _MONTH_DAYS) -> dict | None:
 
     支持：'150-200/天'、'200元/天'、'8-12K'、'8k-12k·13薪'、'1.5-2万/月'、
     '15-25万/年'、'20k-40k/月'、'$120,000 - $160,000'、'6000元/月'、'面议'。
-    返回 {'min': , 'max': , 'unit': 'day|month|year|hour', 'currency': 'CNY|USD',
+    返回 {'min': , 'max': , 'unit': 'day|month|year|hour', 'currency': 'CNY|USD|EUR|GBP',
           'month_min': , 'month_max': , 'raw': , 'months_per_year': }
     month_* 是折算后的"月薪"（人民币/原始币种），用于跨岗位比较。
     """
@@ -96,7 +96,16 @@ def parse_salary(raw, workdays_per_month: float = _MONTH_DAYS) -> dict | None:
                 "month_min": None, "month_max": None, "raw": s, "months_per_year": 12,
                 "negotiable": True}
 
-    currency = "USD" if ("$" in s or "usd" in low or "€" in s or "£" in s) else "CNY"
+    # 旧实现把 € 和 £ 也归进 USD：分析层按 currency 分组，欧元、英镑薪资于是
+    # 全混进 USD 桶，中位数/均值都不可信。按符号或 ISO 代码分别识别。
+    if "$" in s or re.search(r"\busd\b", low):
+        currency = "USD"
+    elif "€" in s or re.search(r"\beur\b", low):
+        currency = "EUR"
+    elif "£" in s or re.search(r"\bgbp\b", low):
+        currency = "GBP"
+    else:
+        currency = "CNY"
     unit = _norm_unit(s)
     months_per_year = 12
     m13 = re.search(r"(\d{1,2})\s*薪", s)
@@ -116,8 +125,8 @@ def parse_salary(raw, workdays_per_month: float = _MONTH_DAYS) -> dict | None:
         if hi < lo:
             lo, hi = hi, lo
     if unit == "unknown":
-        # 没有单位标记时按量级和币种猜：美元的大额数字基本是年薪
-        if currency == "USD" and hi >= 30000:
+        # 没有单位标记时按量级和币种猜：美元/欧元/英镑的大额数字基本是年薪
+        if currency in ("USD", "EUR", "GBP") and hi >= 30000:
             unit = "year"
         elif lo >= 100000:
             unit = "year"

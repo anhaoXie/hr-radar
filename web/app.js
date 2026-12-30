@@ -362,7 +362,7 @@ function renderSalary(sal) {
   if (!keys.length) { $('salaryBox').innerHTML = '<div class="empty">岗位未提供薪资信息</div>'; return; }
   let html = '';
   keys.forEach(cur => {
-    const s = sal[cur], sym = cur === 'USD' ? '$' : '¥';
+    const s = sal[cur], sym = ({ USD: '$', EUR: '€', GBP: '£' })[cur] || '¥';
     const blocks = [];
     if (s.day) blocks.push(['日薪', s.day, sym, '/天']);
     if (s.month) blocks.push(['月薪（折算）', s.month, sym, '/月']);
